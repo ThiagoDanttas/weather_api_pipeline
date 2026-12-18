@@ -1,4 +1,4 @@
-from exceptions import ConfigError
+from .exceptions import ConfigError
 import os 
 from loguru import logger
 from dotenv import load_dotenv
@@ -16,4 +16,5 @@ def _required(name: str) -> str:
 class Settings:
         weather_api_key = _required("WEATHER_API_KEY")
         weather_api_url_base = _required("WEATHER_API_URL_BASE")
+        
 

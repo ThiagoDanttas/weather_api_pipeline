@@ -1,16 +1,43 @@
 from src.extract import Extract
+from src.transform import Transform
+from configs.settings import Settings
+
+import os
 from loguru import logger
+from dotenv import load_dotenv
+from pathlib import Path
+load_dotenv()
 
-# ------------------ EXTRACT -------------------------------------------------------------------------------------
-logger.info("Iniciando o pipeline")
-url = "https://api.openweathermap.org/data/2.5/weather?q=São Paulo,SP,BR&appid=<API KEY>"
-extract = Extract()
+class Main():
+    def __init__(self):
+        self.settings = Settings()
+        self.extract = Extract()
+        self.transform = Transform()
+        self.path_weather_file: Path = Path(__file__).cwd() / 'data' / 'raw' / 'weather_data.json'
 
-logger.info("Getting data from weather api...")
-data: list | dict = extract.get_weather_data(url=url)
+    def run(self):
+        logger.info("Iniciando o pipeline")
+        # ------------------ EXTRACT -------------------------------------------------------------------------------------
+        logger.info("Initializing extract task")
+        url = f"{os.getenv("WEATHER_API_URL_BASE")}{os.getenv("WEATHER_API_KEY")}"
+        
 
-logger.info("Saving weather api data...")
-is_extracted = extract.save_weather_data(data=data)
-logger.info("Weather API data extraction completed.")
+        logger.info("Getting data from weather api...")
+        data: list | dict = self.extract.get_weather_data(url=url)
 
-# ------------------ TRANSFORM -------------------------------------------------------------------------------------
+        logger.info("Saving weather api data...")
+        self.extract.save_weather_data(data=data)
+        logger.info("Weather API data extraction completed.")
+
+        # ------------------ TRANSFORM -------------------------------------------------------------------------------------
+        logger.info("Initializing transform task")
+        df = self.transform.create_dataframe(self.path_weather_file)
+        df = self.transform.normalize_dataframe(df)
+        df = self.transform.drop_columns(df)
+        logger.info("Tranform task completed.")
+        print(df)
+
+        
+
+if __name__ == "__main__":
+    Main().run()
