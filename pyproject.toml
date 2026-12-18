@@ -1,7 +1,7 @@
 [project]
 name = "weather-api-pipeline"
 version = "0.1.0"
-description = "Add your description here"
+description = ""
 readme = "README.md"
 authors = [
     { name = "Thiago Dantas", email = "Thiagodanttas32@gmail.com" }
