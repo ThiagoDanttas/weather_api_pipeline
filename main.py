@@ -16,12 +16,12 @@ class Main():
         self.path_weather_file: Path = Path(__file__).cwd() / 'data' / 'raw' / 'weather_data.json'
 
     def run(self):
-        logger.info("Iniciando o pipeline")
+        logger.info("Starting pipeline...")
+        
         # ------------------ EXTRACT -------------------------------------------------------------------------------------
         logger.info("Initializing extract task")
         url = f"{os.getenv("WEATHER_API_URL_BASE")}{os.getenv("WEATHER_API_KEY")}"
         
-
         logger.info("Getting data from weather api...")
         data: list | dict = self.extract.get_weather_data(url=url)
 
@@ -34,8 +34,10 @@ class Main():
         df = self.transform.create_dataframe(self.path_weather_file)
         df = self.transform.normalize_dataframe(df)
         df = self.transform.drop_columns(df)
+        df = self.transform.transfom_columns_name(df)
         logger.info("Tranform task completed.")
-        print(df)
+
+        # ------------------ LOAD -------------------------------------------------------------------------------------
 
         
 

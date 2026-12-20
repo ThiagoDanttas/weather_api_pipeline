@@ -52,3 +52,21 @@ class Transform:
         df:DataFrame = df.drop(columns=columns)
 
         return df
+
+    def transfom_columns_name(self, df: DataFrame) -> DataFrame:
+
+        col_names: list[str] = ["dt", "sys_sunrise", "sys_sunset"]
+
+        # Replace the . (dot) for _ (underline) in columns names
+        logger.info("Renaming the columns name...")
+        if any("." in name for name in df.columns):
+            df.columns = [name.replace(".", "_") for name in df.columns]
+
+
+        logger.info(f"Normalizing the columns to datatime: {[col for col in col_names]}")
+        # normalize datetime columns names
+        for name in col_names:
+            df[name] = pd.to_datetime(df[name], unit='s', utc=True).dt.tz_convert('America/Sao_Paulo')
+
+        logger.info("Transform columns names task completed.")
+        return df
