@@ -1,45 +1,19 @@
-from src.extract import Extract
-from src.transform import Transform
-from configs.settings import Settings
-
-import os
 from loguru import logger
-from dotenv import load_dotenv
-from pathlib import Path
-load_dotenv()
+from pipeline import Pipeline
 
-class Main():
-    def __init__(self):
-        self.settings = Settings()
-        self.extract = Extract()
-        self.transform = Transform()
-        self.path_weather_file: Path = Path(__file__).cwd() / 'data' / 'raw' / 'weather_data.json'
+class Main:
 
-    def run(self):
-        logger.info("Starting pipeline...")
-        
-        # ------------------ EXTRACT -------------------------------------------------------------------------------------
-        logger.info("Initializing extract task")
-        url = f"{os.getenv("WEATHER_API_URL_BASE")}{os.getenv("WEATHER_API_KEY")}"
-        
-        logger.info("Getting data from weather api...")
-        data: list | dict = self.extract.get_weather_data(url=url)
+    @staticmethod
+    def main():
+        try:
+            logger.info("Initializing pipeline task...")
+            pipeline = Pipeline()
+            pipeline.run()
+            logger.info("Pipeline task completed!")
+        except Exception as e:
+            logger.error(f"An error occurred while running the pipeline: {e}", exc_info=True)
+            raise
 
-        logger.info("Saving weather api data...")
-        self.extract.save_weather_data(data=data)
-        logger.info("Weather API data extraction completed.")
 
-        # ------------------ TRANSFORM -------------------------------------------------------------------------------------
-        logger.info("Initializing transform task")
-        df = self.transform.create_dataframe(self.path_weather_file)
-        df = self.transform.normalize_dataframe(df)
-        df = self.transform.drop_columns(df)
-        df = self.transform.transfom_columns_name(df)
-        logger.info("Tranform task completed.")
-
-        # ------------------ LOAD -------------------------------------------------------------------------------------
-
-        
-
-if __name__ == "__main__":
-    Main().run()
+if __name__ == '__main__':
+    Main.main()

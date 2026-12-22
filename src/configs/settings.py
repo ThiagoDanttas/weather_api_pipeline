@@ -14,7 +14,17 @@ def _required(name: str) -> str:
 
 
 class Settings:
+        
+        # Weather API
         weather_api_key = _required("WEATHER_API_KEY")
         weather_api_url_base = _required("WEATHER_API_URL_BASE")
+
+        # DATABASE 
+        user = _required("USER")
+        password = _required('PASSWORD')
+        database = _required('DATABASE')
+        table = _required('TABLE')
+        host = _required('HOST')
+        
         
 
