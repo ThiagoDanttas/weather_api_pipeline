@@ -1,16 +1,19 @@
-from src.extract import Extract
 from loguru import logger
+from pipeline import Pipeline
 
-# ------------------ EXTRACT -------------------------------------------------------------------------------------
-logger.info("Iniciando o pipeline")
-url = "https://api.openweathermap.org/data/2.5/weather?q=São Paulo,SP,BR&appid=a3131c9d4a10a07d4086e481a0ccf811"
-extract = Extract()
+class Main:
 
-logger.info("Getting data from weather api...")
-data: list | dict = extract.get_weather_data(url=url)
+    @staticmethod
+    def main():
+        try:
+            logger.info("Initializing pipeline task...")
+            pipeline = Pipeline()
+            pipeline.run()
+            logger.info("Pipeline task completed!")
+        except Exception as e:
+            logger.error(f"An error occurred while running the pipeline: {e}", exc_info=True)
+            raise
 
-logger.info("Saving weather api data...")
-is_extracted = extract.save_weather_data(data=data)
-logger.info("Weather API data extraction completed.")
 
-# ------------------ TRANSFORM -------------------------------------------------------------------------------------
+if __name__ == '__main__':
+    Main.main()
